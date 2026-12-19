@@ -221,6 +221,8 @@ O diretório de imagens de teste não é distribuído no repositório. Os caminh
 
 ### Validação cruzada do artigo
 
+No Kaggle, as pastas `*-a` têm só as 56 fotos de rochas instaladas tiradas pela equipe; as 465 reunidas da internet entraram no treino do artigo, mas não são redistribuídas (`resultados/origem-fotos-aplicadas.csv`). Com o dataset público, a validação cruzada roda em 1.377 das 1.788 imagens distintas e não reproduz os números do artigo.
+
 O dataset tem fotos repetidas. `lista_copias_treino.py` gera a lista delas (`resultados/copias-no-treino.csv`) e `validacao_cruzada_sem_copias.py` refaz a validação cruzada sem elas, com as funções de `train_rock_classifier.py`:
 
 ```bash

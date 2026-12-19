@@ -152,9 +152,33 @@ def parse_report(path):
     }
 
 
-def parse_cross_validation(folder, copies_csv):
+def parse_origin(origin_csv, folder):
+    """Origem das fotos de rochas instaladas: da equipe (as do teste de julho) ou da internet.
+
+    So as da equipe estao no Kaggle; as da internet entraram no treino e nao sao redistribuidas.
+    """
+    with open(origin_csv, encoding="utf-8", newline="") as fh:
+        origin = {r["arquivo"]: r["origem"] for r in csv.DictReader(fh)}
+    if set(origin.values()) != {"equipe", "internet"}:
+        raise ValueError(f"origem desconhecida em {origin_csv.name}")
+
+    def applied(run):
+        with open(folder / run / "predicoes.csv", encoding="utf-8", newline="") as fh:
+            return [r["arquivo"] for r in csv.DictReader(fh) if r["arquivo"].split("/")[1].endswith("-a")]
+
+    every, used = applied("com-copias"), applied("sem-copias")
+    if sorted(every) != sorted(origin):
+        raise ValueError(f"{origin_csv.name} nao lista exatamente as fotos aplicadas do dataset")
+    return {f"{scope}_{o}": sum(origin[a] == o for a in photos)
+            for scope, photos in (("ds", every), ("cv", used)) for o in ("equipe", "internet")}
+
+
+def parse_cross_validation(folder, copies_csv, origin_csv):
     """Relatorio principal (sem as fotos repetidas) e os dois controles."""
     cv = parse_report(folder / "sem-copias" / "classification_report.txt")
+    cv["origin"] = parse_origin(origin_csv, folder)
+    if cv["origin"]["cv_equipe"] + cv["origin"]["cv_internet"] != cv["n_applied"]:
+        raise ValueError("origem das fotos aplicadas nao bate com o relatorio da validacao cruzada")
     runs = {k: json.loads((folder / k / "resumo.json").read_text(encoding="utf-8"))
             for k in ("sem-copias", "com-copias", "bloco10")}
     with open(copies_csv, encoding="utf-8", newline="") as fh:
@@ -338,6 +362,11 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
     m["cvNLab"] = count(cv["n_lab"])
     m["cvAccApplied"] = pct(cv["acc_applied"], 2)
     m["cvNApplied"] = count(cv["n_applied"])
+    m["cvNAppliedTeam"] = count(cv["origin"]["cv_equipe"])
+    m["cvNAppliedWeb"] = count(cv["origin"]["cv_internet"])
+    m["cvNPublic"] = count(cv["n_lab"] + cv["origin"]["cv_equipe"])
+    m["dsNAppliedTeam"] = count(cv["origin"]["ds_equipe"])
+    m["dsNAppliedWeb"] = count(cv["origin"]["ds_internet"])
     m["cvMacroFOne"] = dec(cv["macro"]["f1"], 4)
     m["dsN"] = count(cv["n_all"])
     m["dsDup"] = count(cv["dup_identical"] + cv["dup_resaved"])
@@ -630,7 +659,8 @@ def main():
 
     app = json.loads(app_json.read_text(encoding="utf-8"))
     cv = parse_cross_validation(SRC / "resultados" / "validacao_cruzada",
-                                SRC / "modelo" / "resultados" / "copias-no-treino.csv")
+                                SRC / "modelo" / "resultados" / "copias-no-treino.csv",
+                                SRC / "modelo" / "resultados" / "origem-fotos-aplicadas.csv")
     centroids = json.loads(centroids_json.read_text(encoding="utf-8"))
     sheets, n_sheets = parse_catalogue(catalogue_js)
     model = model_size(SRC / "app" / "assets" / "best_model_float16.tflite",

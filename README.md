@@ -19,7 +19,8 @@ figure in the paper is produced by the scripts in `scripts/` from the files list
 │   └── resultados/
 │       ├── detalhamento_predicoes.csv         field test, one row per photograph (2026-12-16)
 │       ├── relatorio_metricas.txt, *.png      summary of that run (Portuguese labels)
-│       └── copias-no-treino.csv               repeated training photographs (column "manter")
+│       ├── copias-no-treino.csv               repeated training photographs (column "manter")
+│       └── origem-fotos-aplicadas.csv         source of each photograph of an installed stone
 ├── app/         React Native (Expo) app; assets/rock_centroids.json holds the prototypes and
 │                the threshold of the out-of-domain detector used in the test
 ├── scripts/
@@ -76,6 +77,12 @@ was shown as a granite or a quartzite") and stops if the data no longer support 
   the 1,788 distinct images. The settings are those of `modelo/train_rock_classifier.py
   --fine-tune`, whose functions the script imports; the training images are first reduced to
   512 pixels on the shorter side. The model of the app was trained on all 1,910 photographs.
+- **Photographs of installed stones.** The 521 photographs in the folders `*-a` come from two
+  sources, listed per file in `modelo/resultados/origem-fotos-aplicadas.csv`: 56 taken by the
+  team (the Granito Preto Via Láctea photographs first selected for the field test, matched to
+  their HEIC originals) and 465 gathered from the internet. Only the team's are in the Kaggle
+  dataset; the others are not redistributed. With the public data, the cross-validation covers
+  1,377 of the 1,788 distinct images, so its figures will not match the paper's.
 - **Detector.** `app/assets/rock_centroids.json` (3 prototypes per class) was produced by
   `modelo/scripts/calibrate_and_generate_prototypes.py` from the 1,910 training photographs.
   `confere_prototipos.py` repeats the procedure: the prototypes of seven classes are identical,
@@ -96,7 +103,8 @@ was shown as a granite or a quartzite") and stops if the data no longer support 
 
 - Model weights (`*.pth`, `*.onnx`, `*.tflite`): regenerate them with the training and export
   scripts. The app expects `app/assets/best_model_float16.tflite`.
-- Training and field-test images: see `modelo/README.md` (Kaggle dataset).
+- Training and field-test images: see `modelo/README.md` (Kaggle dataset). The 465 photographs
+  of installed stones gathered from the internet are not redistributed.
 - Firebase credentials: copy `app/.env.example` to `app/.env` and fill in your own project.
 
 ## License and citation
