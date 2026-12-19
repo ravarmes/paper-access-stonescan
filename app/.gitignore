@@ -100,3 +100,6 @@ coverage/
 *.orig
 .tmp/
 *.swp
+
+# Configuracao do Firebase para Android (traz a chave de API do projeto): fica fora do repositorio
+src/services/google-services.json
