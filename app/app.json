@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "StoneScan",
+    "slug": "stone-scan-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/logo-fapes1024.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/logo-fapes1024.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo-fapes1024.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.alessandro001.stonescanapp"
+    },
+    "web": {
+      "favicon": "./src/assets/images/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow StoneScan to access your camera to identify rocks."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow StoneScan to access your photos to select images of rocks."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "166ba09d-dd2c-4ae3-a721-24b522ae5478"
+      }
+    }
+  }
+}

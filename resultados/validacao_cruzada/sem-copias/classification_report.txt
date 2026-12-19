@@ -1,0 +1,25 @@
+
+================================================================================
+CLASSIFICATION REPORT - BALANCED TRAINING
+================================================================================
+Accuracy (Lab):     0.9902 (1323 samples)
+Accuracy (Applied): 0.9075 (465 samples)
+Overall Accuracy:   0.9687
+Kappa Score:        0.9641
+
+DETAILED REPORT:
+                                precision    recall  f1-score   support
+
+         Granito Cinza Castelo     0.9686    0.9635    0.9661       192
+        Granito Branco Itaúnas     0.9620    0.9768    0.9693       259
+      Granito Preto Via Láctea     0.9881    0.9843    0.9862       254
+Mármore Arabescato Super White     0.9239    0.9529    0.9381       191
+             Mármore Matarazzo     0.9612    0.9215    0.9409       242
+               Quartzito Perla     0.9787    0.9684    0.9735       190
+             Quartzito Wakanda     0.9615    0.9852    0.9732       203
+          Quartzito Verde Gaya     0.9961    0.9922    0.9942       257
+
+                      accuracy                         0.9687      1788
+                     macro avg     0.9675    0.9681    0.9677      1788
+                  weighted avg     0.9689    0.9687    0.9687      1788
+

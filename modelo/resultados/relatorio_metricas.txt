@@ -1,0 +1,59 @@
+================================================================================
+RELATÓRIO DE AVALIAÇÃO - STONE SCAN (TESTE APP)
+================================================================================
+Data/Hora: 16/12/2026 17:00:22
+Modelo TFLite: best_model_float16.tflite
+Limiar de Domínio OOD: 0.78
+Total de Amostras de Imagem Testadas: 403
+
+1. RESULTADOS GERAIS (CLASSES CADASTRADAS NO TREINAMENTO)
+--------------------------------------------------------------------------------
+Total de Amostras: 361
+Acurácia Geral:    92.24% (333/361 corretas)
+Índice Kappa:      0.9107
+
+Detalhamento por Classe (Classification Report):
+                                precision    recall  f1-score   support
+
+         Granito Cinza Castelo       0.65      1.00      0.79        35
+        Granito Branco Itaúnas       1.00      0.94      0.97        49
+      Granito Preto Via Láctea       0.86      1.00      0.93        19
+Mármore Arabescato Super White       0.98      1.00      0.99        51
+             Mármore Matarazzo       1.00      1.00      1.00        44
+               Quartzito Perla       1.00      0.91      0.95        55
+             Quartzito Wakanda       1.00      0.60      0.75        47
+          Quartzito Verde Gaya       0.92      0.98      0.95        61
+
+                      accuracy                           0.92       361
+                     macro avg       0.93      0.93      0.92       361
+                  weighted avg       0.94      0.92      0.92       361
+
+
+2. ANÁLISE DO PIPELINE DO APP (COM FILTRO OUT-OF-DOMAIN ATIVADO)
+--------------------------------------------------------------------------------
+Material                         | Amostras | Dentro Dom. | Fora Dom.  | Sim. Média
+--------------------------------------------------------------------------------
+Granito Cinza Castelo            | 35       | 35          | 0          | 0.974     
+Granito Branco Itaúnas           | 49       | 49          | 0          | 0.909     
+Granito Preto Via Láctea         | 19       | 19          | 0          | 0.995     
+Mármore Arabescato Super White   | 51       | 51          | 0          | 0.992     
+Mármore Matarazzo                | 44       | 44          | 0          | 0.969     
+Quartzito Perla                  | 55       | 47          | 8          | 0.917     
+Quartzito Wakanda                | 47       | 45          | 2          | 0.899     
+Quartzito Verde Gaya             | 61       | 59          | 2          | 0.962     
+Cristal (Não cadastrada)         | 42       | 26          | 16         | 0.792     
+--------------------------------------------------------------------------------
+
+3. OBSERVAÇÃO SOBRE A ROCHA 'CRISTAL'
+--------------------------------------------------------------------------------
+Total de amostras de Cristal: 42
+- Bloqueadas pelo detector OOD (Fora do domínio): 16 (38.1%)
+- Que passaram pelo limiar OOD: 26 (61.9%)
+  Destas que passaram, as predições forçadas do modelo foram:
+    * Quartzito Perla: 20 amostras
+    * Granito Cinza Castelo: 4 amostras
+    * Mármore Matarazzo: 1 amostras
+    * Granito Preto Via Láctea: 1 amostras
+
+Nota: O material 'Cristal' não faz parte das 8 classes em que o modelo foi treinado.
+O aplicativo corretamente classifica grande parte como 'Fora do domínio'.

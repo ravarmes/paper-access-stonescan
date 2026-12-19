@@ -1,0 +1,17 @@
+{
+  "photos": 361,
+  "similarity_median": {
+    "previous_input": 0.8323756917060815,
+    "corrected_input": 0.970268726348877
+  },
+  "previous_input": {
+    "classifier_correct": 216,
+    "correct_at_threshold": 171,
+    "rejected_at_threshold": 116,
+    "rejected_at_calibration_target": 284
+  },
+  "corrected_input": {
+    "rejected_at_threshold": 12,
+    "rejected_at_calibration_target": 67
+  }
+}

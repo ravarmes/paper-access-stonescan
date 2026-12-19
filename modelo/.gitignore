@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Model files (TensorFlow and PyTorch)
+logs/
+*.keras
+*.h5
+*.pb
+*.tflite
+*.onnx
+*.onnx.data
+saved_model/
+best_model.keras
+*.pth
+*.pt
+
+# Project specific
+results/
+dataset/
+modelo_mobile/
+training.log
+training_history.png
+
+# OS specific
+.DS_Store
+Thumbs.db 

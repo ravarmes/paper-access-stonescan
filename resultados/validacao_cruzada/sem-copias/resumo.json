@@ -1,0 +1,25 @@
+{
+  "fotos": 1788,
+  "grupos": 1788,
+  "criterio": "nenhum",
+  "tamanho_bloco": null,
+  "com_copias": false,
+  "semente": 42,
+  "acuracia_por_particao": [
+    0.9664804469273743,
+    0.9664804469273743,
+    0.952513966480447,
+    0.9775910364145658,
+    0.9803921568627451
+  ],
+  "epocas_por_particao": [
+    13,
+    14,
+    15,
+    13,
+    15
+  ],
+  "acuracia": 0.9686800894854586,
+  "acuracia_lab": 0.9901738473167044,
+  "acuracia_aplicada": 0.9075268817204301
+}

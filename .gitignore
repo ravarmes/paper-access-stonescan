@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Pesos de modelo nao vao a publico (regeneraveis pelo treino: modelo/train_rock_classifier.py
+# e modelo/scripts/export_to_tflite.py). O app/assets/best_model_float16.tflite usado no
+# teste fica so na copia local.
+*.pth
+*.pt
+*.onnx
+*.tflite
+
+# Dependencias e build do app
+node_modules/
+.expo/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Saida de scripts/generate_numbers.py quando roda fora do monorepo do artigo
+resultados/latex/

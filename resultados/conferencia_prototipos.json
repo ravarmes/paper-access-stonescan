@@ -1,0 +1,13 @@
+{
+  "photos": 1910,
+  "min_cosine_to_app_prototypes": 0.9947051996413698,
+  "percentiles": {
+    "p1": 0.8679944316313079,
+    "p5": 0.9143529482033499,
+    "p50": 0.9779354225153212
+  },
+  "threshold": 0.78,
+  "training_rejected_at_threshold": 3,
+  "calibration_target": 0.9142889857292176,
+  "training_rejected_at_target": 95
+}
