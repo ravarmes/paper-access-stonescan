@@ -136,8 +136,8 @@ Pisos de alto tráfego, Áreas externas e internas, Áreas gourmets, Escada.
 CARACTERÍSTICAS FÍSICO MECÂNICAS
 Classificação mineral: Monzogranito
 Densidade Aparente: 2610 kg/m3
-Absorção d’água: 0,78 %
-Porosidade Aparente: 0,3 %
+Absorção d’água: 0,3 %
+Porosidade Aparente: 0,78 %
 Dureza (Mohs): 5
 Flexão: 16,96 MPa
 
@@ -197,7 +197,7 @@ Mármore Arabescato
 UTILIZAÇÃO RECOMENDADA
 Pisos de baixo tráfego, Paredes internas, Divisórias, Lavabos (com impermeabilização), Bancadas (com impermeabilização).
 CARACTERÍSTICAS FÍSICO MECÂNICAS
-Classificação mineral: Calcário
+Classificação mineral: Mármore dolomítico
 Densidade Aparente: 2842 kg/m3
 Absorção d’água: 0,108 %
 Porosidade Aparente: 0,308 %

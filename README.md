@@ -86,7 +86,11 @@ was shown as a granite or a quartzite") and stops if the data no longer support 
   wrong layout, and until 2026-12-10 it resized the whole photograph instead of cropping its
   centre. The app in this folder and the field-test log use the corrected input.
 - **Technical sheets.** Table 1 of the paper is generated from the catalogue of the app
-  (`app/src/services/rockApiService.js`).
+  (`app/src/services/rockApiService.js`); it shows the group, classification and recommended
+  uses, not the physical values, which could not be traced to a published source. Two entries
+  of the catalogue were corrected on 2026-12-19: the water absorption and apparent porosity of
+  Granito Cinza Castelo had been swapped, and Mármore Arabescato was classified as a limestone,
+  whereas its supplier sells it as a dolomitic marble.
 
 ## Not in this repository
 

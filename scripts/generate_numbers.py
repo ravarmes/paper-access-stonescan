@@ -68,7 +68,6 @@ MINERAL_EN = {
     "Mármore dolomítico": "Dolomitic marble",
     "Quartzito": "Quartzite",
 }
-ABSORPTION = "Absorção d'água"  # chave da ficha (o JS escapa o apostrofo)
 GROUP_EN = {"Granito": "Granite", "Mármore": "Marble", "Quartzito": "Quartzite"}
 USE_EN = {
     "Pisos de alto tráfego": "high-traffic floors",
@@ -477,14 +476,10 @@ def check_text_claims(app, cv, sheets):
             min(app["per_class"], key=lambda p: p["recall"])["class"] == "Quartzito Wakanda"
             and wakanda["recall"] < next(c["recall"] for c in cv["per_class"]
                                          if c["class"] == "Quartzito Wakanda"),
-        "os marmores tem a menor dureza e sao os unicos sem piso de alto trafego/area externa":
+        "os marmores sao os unicos sem piso de alto trafego/area externa":
             all((sheets[c]["group"] == "Mármore")
                 == ("Pisos de alto tráfego" not in sheets[c]["uses"]
-                    and "Áreas externas e internas" not in sheets[c]["uses"]) for c in CLASS_KEYS)
-            and max(float(sheets[c]["fields"]["Dureza (Mohs)"]) for c in CLASS_KEYS
-                    if sheets[c]["group"] == "Mármore")
-            < min(float(sheets[c]["fields"]["Dureza (Mohs)"]) for c in CLASS_KEYS
-                  if sheets[c]["group"] != "Mármore"),
+                    and "Áreas externas e internas" not in sheets[c]["uses"]) for c in CLASS_KEYS),
         "todos os erros silenciosos do catalogo ficam no mesmo grupo ou vao para granito":
             all(sheets[other]["group"] in (sheets[p["class"]]["group"], "Granito")
                 for p in app["per_class"] for other in p["displayed_as"]),
@@ -588,34 +583,28 @@ def build_cv_table(cv):
     return "\n".join(lines)
 
 
-def catalogue_number(value, unit):
-    """'2614 kg/m³' -> '2,614'; '0,2%' -> '0.2' (mantem a precisao da ficha)."""
-    raw = value.replace(unit, "").strip().replace(",", ".")
-    if "." not in raw and len(raw) > 3:
-        return f"{int(raw):,}"
-    return raw
-
-
 def build_lithology_table(sheets):
     lines = [
         "% GERADO por src/scripts/generate_numbers.py -- nao editar a mao.",
         "% Fonte: fichas do catalogo do app (src/app/src/services/rockApiService.js).",
         r"\begin{table*}[pos=t]",  # cas-dc: um [t] solto zera a posicao
         r"\centering",
-        # As fichas do app NAO saem do manual do IEL-ES (alencar2013manual): nas duas rochas
-        # que ele cobre (Branco Itaunas p. 123, Cinza Castelo p. 145) os valores e os usos
-        # diferem. Nao atribuir a fonte ao manual sem a origem de cada ficha.
-        r"\caption{Technical data of the eight classes as stored in the StoneScan catalogue "
-        r"\pendente{source of the catalogue values}. Density in kg\,m$^{-3}$; water absorption "
-        r"(Abs.) and apparent porosity (Por.) in \%; flexural strength (Flex.) in MPa.}",
+        # Os valores fisicos das fichas (densidade, absorcao, porosidade, flexao, Mohs) sairam da
+        # tabela em 2026-12-19: nenhuma fonte publicada os traz (busca em CETEM, CPRM, ABIROCHAS,
+        # artigos e sites de empresas), e o manual IEL-ES (alencar2013manual) e os ensaios de
+        # Camargo et al. 2015 (Cinza Castelo) e Calegari et al. 2019 (Branco Itaunas) dao outros
+        # valores. Nenhuma analise do artigo usa esses numeros; a de consequencia usa os usos.
+        r"\caption{Group, classification and recommended uses of the eight classes, as given by "
+        r"the technical sheets of the StoneScan catalogue, which cite no source. A published "
+        r"characterisation of Granito Branco Ita\'unas advises against its use in humid "
+        r"environments~\citep{calegari2019effect}.}",
         r"\label{tab:lithological_characterization}",
         r"\footnotesize",
         r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}l"
-        r">{\raggedright\arraybackslash}p{2.2cm}ccccc>{\raggedright\arraybackslash}p{4.6cm}}",
+        r"\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}l"
+        r">{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{7.6cm}}",
         r"\toprule",
-        table_head(["Class", "Group", "Classification", "Density", "Abs.", "Por.", "Flex.",
-                    "Mohs", "Recommended uses"]),
+        table_head(["Class", "Group", "Classification", "Recommended uses"]),
         r"\midrule",
     ]
     for idx, cls in enumerate(CLASS_KEYS):
@@ -625,12 +614,7 @@ def build_lithology_table(sheets):
         uses = ", ".join(USE_EN[u] for u in s["uses"])
         lines.append(
             f"{stripe}{tex(cls)} & {GROUP_EN[s['group']]} & "
-            f"{MINERAL_EN[f['Classificação mineral']]} & "
-            f"{catalogue_number(f['Densidade Aparente'], 'kg/m³')} & "
-            f"{catalogue_number(f[ABSORPTION], '%')} & "
-            f"{catalogue_number(f['Porosidade Aparente'], '%')} & "
-            f"{catalogue_number(f['Flexão'], 'MPa')} & "
-            f"{catalogue_number(f['Dureza (Mohs)'], '')} & {uses} \\\\")
+            f"{MINERAL_EN[f['Classificação mineral']]} & {uses} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
     return "\n".join(lines)
 

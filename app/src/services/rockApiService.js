@@ -314,8 +314,8 @@ const rockDatabase = [
     characteristics: [
       { name: 'Classificação mineral', value: 'Monzogranito' },
       { name: 'Densidade Aparente', value: '2610 kg/m³' },
-      { name: 'Absorção d\'água', value: '0,78%' },
-      { name: 'Porosidade Aparente', value: '0,3%' },
+      { name: 'Absorção d\'água', value: '0,3%' },
+      { name: 'Porosidade Aparente', value: '0,78%' },
       { name: 'Dureza (Mohs)', value: '5' },
       { name: 'Flexão', value: '16,96 MPa' },
     ],
@@ -397,7 +397,7 @@ const rockDatabase = [
     name: 'Mármore Arabescato',
     category: 'Mármore',
     characteristics: [
-      { name: 'Classificação mineral', value: 'Calcário' },
+      { name: 'Classificação mineral', value: 'Mármore dolomítico' },
       { name: 'Densidade Aparente', value: '2842 kg/m³' },
       { name: 'Absorção d\'água', value: '0,108%' },
       { name: 'Porosidade Aparente', value: '0,308%' },
