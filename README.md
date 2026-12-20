@@ -1,7 +1,7 @@
 # StoneScan — material of the paper (Applied Computing and Geosciences)
 
 Code and results behind *StoneScan: A Mobile Edge-AI Decision Support System for In-Situ
-Ornamental Stone Classification in Mining Yards*. Every number, results table and results
+Ornamental Stone Classification in Stone Storage Yards*. Every number, results table and results
 figure in the paper is produced by the scripts in `scripts/` from the files listed below.
 
 ```

@@ -19,7 +19,7 @@ authors:
     affiliation: "Instituto Federal do Espírito Santo (Ifes)"
   - family-names: "Silotti"
     given-names: "Isabella Fornazier"
-    affiliation: "Instituto Federal do Espírito Santo (Ifes)"
+    affiliation: "Granimaster Mármores e Granitos"
   - family-names: "Batista"
     given-names: "Alessandro Mion"
     affiliation: "Instituto Federal do Espírito Santo (Ifes)"
@@ -31,7 +31,7 @@ keywords:
   - mobile application
 preferred-citation:
   type: article
-  title: "StoneScan: A Mobile Edge-AI Decision Support System for In-Situ Ornamental Stone Classification in Mining Yards"
+  title: "StoneScan: A Mobile Edge-AI Decision Support System for In-Situ Ornamental Stone Classification in Stone Storage Yards"
   authors:
     - family-names: "Santos"
       given-names: "Rafael Vargas Mesquita dos"
