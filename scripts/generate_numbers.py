@@ -27,6 +27,7 @@ import pathlib
 import re
 import shutil
 from decimal import Decimal, ROUND_HALF_UP
+from statistics import stdev
 
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent
@@ -100,6 +101,12 @@ def pct(rate, places=1):
 
 def dec(value, places=3):
     return f"{rounded(value, places)}"
+
+
+def signed(value, places=3):
+    """Decimal com sinal de menos tipografico (o hifen do texto nao serve de menos)."""
+    r = rounded(value, places)
+    return f"$-${-r}" if r < 0 else f"{r}"
 
 
 def count(n):
@@ -192,6 +199,7 @@ def parse_cross_validation(folder, copies_csv, origin_csv):
             == cv["n_all"] - len(removed)):
         raise ValueError("total de fotos da validacao cruzada nao bate com a lista de repetidas")
     cv["with_copies"], cv["blocks"] = runs["com-copias"], runs["bloco10"]
+    cv["fold_acc"] = runs["sem-copias"]["acuracia_por_particao"]
     return cv
 
 
@@ -254,6 +262,21 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
     m["appRejRateIn"] = pct(d["rejection_rate"])
     m["appSilentRateIn"] = pct(d["silent_error_rate"])
     m["appCoverageIn"] = pct(d["coverage"])
+    # intervalos de 95% por bootstrap que reamostra sequencias de captura inteiras
+    bs = app["bootstrap"]
+    ci = bs["intervals"]
+    m["appBootSequences"] = words(bs["sequences"])
+    m["appBootResamples"] = count(bs["resamples"])
+    m["appAccInLo"], m["appAccInHi"] = (pct(ci["accuracy_displayed"][k]) for k in ("low", "high"))
+    m["appRejRateInLo"], m["appRejRateInHi"] = (pct(ci["rejection_rate"][k]) for k in ("low", "high"))
+    m["appSilentRateInLo"], m["appSilentRateInHi"] = (
+        pct(ci["silent_error_rate"][k]) for k in ("low", "high"))
+    m["scoreAurocErrSimLo"], m["scoreAurocErrSimHi"] = (
+        dec(ci["auroc_similarity"][k], 2) for k in ("low", "high"))
+    m["scoreAurocErrConfLo"], m["scoreAurocErrConfHi"] = (
+        dec(ci["auroc_confidence"][k], 2) for k in ("low", "high"))
+    m["scoreAurocDiffLo"], m["scoreAurocDiffHi"] = (
+        signed(ci["auroc_difference"][k], 2) for k in ("low", "high"))
     m["appSelectiveAccIn"] = pct(d["selective_accuracy"])
     m["appMacroPrec"] = dec(d["macro_precision"])
     m["appMacroRecall"] = dec(d["macro_recall"])
@@ -331,6 +354,8 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
 
     # validacao cruzada do modelo de 8 classes
     m["cvAcc"] = pct(cv["acc"], 2)
+    # desvio-padrao amostral da acuracia entre as cinco particoes, em pontos percentuais
+    m["cvAccFoldSD"] = dec(stdev(cv["fold_acc"]) * 100, 2)
     m["cvKappa"] = dec(cv["kappa"], 4)
     m["cvN"] = count(cv["n"])
     m["cvAccLab"] = pct(cv["acc_lab"], 2)
@@ -468,6 +493,9 @@ def check_text_claims(app, cv, sheets):
         # comparacao dos escores de rejeicao (secao de sensibilidade)
         "a similaridade separa melhor os erros silenciosos (AUROC)":
             sc["auroc_silent_error"]["similarity"] > sc["auroc_silent_error"]["confidence"],
+        "o intervalo de 95% da diferenca de AUROC (por sequencia) inclui zero":
+            app["bootstrap"]["intervals"]["auroc_difference"]["low"] <= 0
+            <= app["bootstrap"]["intervals"]["auroc_difference"]["high"],
         "no ponto do app, a confianca rejeitaria o mesmo numero de fotos, com menos erros":
             sc["matched"]["confidence"]["rejected"] == d["rejected"]
             and sc["matched"]["similarity"]["rejected_wrong"] == d["rejected_raw_wrong"]
@@ -502,7 +530,7 @@ def build_app_table(app):
         r"\begin{table*}[!t]",
         r"\centering",
         r"\caption{Field test by true stone: photographs ($n$), correct class, wrong class "
-        r"(\emph{Wrong}), rejections as out of domain (\emph{Rejected}), precision and recall. Recall "
+        r"(\emph{Wrong}), rejections (\emph{Rejected}), precision, recall and F1. Recall "
         r"counts rejections as misses.}",
         r"\label{tab:app_test}",
         r"\begin{tabular}{lccccccc}",
@@ -568,8 +596,12 @@ def build_lithology_table(sheets):
         # artigos e sites de empresas), e o manual IEL-ES (alencar2013manual) e os ensaios de
         # Camargo et al. 2015 (Cinza Castelo) e Calegari et al. 2019 (Branco Itaunas) dao outros
         # valores. Nenhuma analise do artigo usa esses numeros; a de consequencia usa os usos.
+        # Origem das fichas: compiladas pela equipe a partir de manuais tecnicos do setor
+        # (Rafael, 2026-12-21). O manual IEL-ES so traz duas das oito rochas, com outros valores,
+        # entao nao e citado como fonte das fichas.
         r"\caption{Group, classification and recommended uses of the eight classes, as given by "
-        r"the technical sheets of the StoneScan catalog, which cite no source. A published "
+        r"the technical sheets of the StoneScan catalog, compiled by the project team from "
+        r"technical manuals of the sector without the source of each value. A published "
         r"characterization of Granito Branco Ita\'unas advises against its use in humid "
         r"environments~\cite{calegari2019effect}.}",
         r"\label{tab:lithological_characterization}",
@@ -644,8 +676,8 @@ def main():
     (tables / "tab-lithology.tex").write_text(build_lithology_table(sheets), encoding="utf-8")
 
     (latex_dir / "figuras").mkdir(parents=True, exist_ok=True)
-    for name in ("fig7_app_test_confusion.png", "fig8_threshold_tradeoff.png",
-                 "fig9_rejection_scores.png"):
+    for name in ("fig7_app_test_confusion.pdf", "fig8_threshold_tradeoff.pdf",
+                 "fig9_rejection_scores.pdf"):
         fig = SRC / "resultados" / "figuras" / name
         if fig.exists():
             shutil.copy2(fig, latex_dir / "figuras" / name)

@@ -22,9 +22,10 @@ figure in the paper is produced by the scripts in `scripts/` from the files list
 │       ├── copias-no-treino.csv               repeated training photographs (column "manter")
 │       └── origem-fotos-aplicadas.csv         source of each photograph of an installed stone
 ├── app/         React Native (Expo) app; assets/rock_centroids.json holds the prototypes and
-│                the threshold of the out-of-domain detector used in the test
+│                the threshold of the prototype-similarity rejection used in the test
 ├── scripts/
-│   ├── analyze_app_test.py   per-photograph log -> resultados/app_test.json + figures
+│   ├── analyze_app_test.py   per-photograph log -> resultados/app_test.json (metrics and
+│   │                         95% bootstrap intervals by capture sequence) + figures
 │   └── generate_numbers.py   results -> numeros.tex (LaTeX macros) and tabelas/*.tex
 └── resultados/
     ├── app_test.json         field test (generated)
@@ -33,7 +34,7 @@ figure in the paper is produced by the scripts in `scripts/` from the files list
     │                         consecutively numbered photographs kept in the same fold)
     ├── conferencia_prototipos.json, versao_anterior_app.json   output of the two scripts above
     ├── modelo_app.json       size of the deployed .tflite (generated)
-    └── figuras/              fig7, fig8, fig9 (generated)
+    └── figuras/              fig7, fig8, fig9 (generated, vector PDF)
 ```
 
 ## Regenerating the numbers of the paper
@@ -86,12 +87,16 @@ was shown as a granite or a quartzite") and stops if the data no longer support 
   their HEIC originals) and 465 gathered from the internet. Only the team's are in the Kaggle
   dataset; the others are not redistributed. With the public data, the cross-validation covers
   1,377 of the 1,788 distinct images, so its figures will not match the paper's.
-- **Detector.** `app/assets/rock_centroids.json` (3 prototypes per class) was produced by
+- **Rejection step.** `app/assets/rock_centroids.json` (3 prototypes per class) was produced by
   `modelo/scripts/calibrate_and_generate_prototypes.py` from the 1,910 training photographs.
   `confere_prototipos.py` repeats the procedure: the prototypes of seven classes are identical,
   and the cosine similarity of those of the eighth (Quartzito Wakanda) is at least 0.994. The
   script writes the 5th percentile of the training similarities (0.914) as the threshold; it was
   changed by hand to 0.78 on 2026-09-22, before the field test.
+- **Intervals.** Photographs of the same capture sequence (one stone, consecutive photographs
+  less than 60 s apart) are not independent, so `analyze_app_test.py` resamples the sequences
+  (2,000 resamples, seed 42) and reports percentile 95% intervals for the field-test rates and
+  for the AUROC of the two rejection scores and of their difference.
 - **Input of the app.** Until 2026-11-14 the app passed the colour channels to the model in the
   wrong layout, and until 2026-12-10 it resized the whole photograph instead of cropping its
   centre. The app in this folder and the field-test log use the corrected input.

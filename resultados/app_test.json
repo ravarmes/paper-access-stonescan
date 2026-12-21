@@ -4035,6 +4035,52 @@
       }
     ]
   },
+  "bootstrap": {
+    "sequences": 10,
+    "resamples": 2000,
+    "seed": 42,
+    "level": 0.95,
+    "point": {
+      "accuracy_displayed": 0.9085872576177285,
+      "rejection_rate": 0.0332409972299169,
+      "silent_error_rate": 0.05817174515235457,
+      "auroc_similarity": 0.913020163020163,
+      "auroc_confidence": 0.7910767910767911,
+      "auroc_difference": 0.1219433719433719
+    },
+    "intervals": {
+      "accuracy_displayed": {
+        "low": 0.8067484662576687,
+        "high": 0.9763779527559056,
+        "valid_resamples": 2000
+      },
+      "rejection_rate": {
+        "low": 0.0,
+        "high": 0.07387862796833773,
+        "valid_resamples": 2000
+      },
+      "silent_error_rate": {
+        "low": 0.0047169811320754715,
+        "high": 0.16770186335403728,
+        "valid_resamples": 2000
+      },
+      "auroc_similarity": {
+        "low": 0.8343207354443309,
+        "high": 0.9965986394557823,
+        "valid_resamples": 2000
+      },
+      "auroc_confidence": {
+        "low": 0.6140819964349377,
+        "high": 0.9930959302325582,
+        "valid_resamples": 2000
+      },
+      "auroc_difference": {
+        "low": -0.0251382604323781,
+        "high": 0.24119782214156082,
+        "valid_resamples": 2000
+      }
+    }
+  },
   "log_photos": 403,
   "excluded_outside_classes": 42
 }
