@@ -540,24 +540,27 @@ def check_text_claims(app, cv, sheets):
 # ------------------------------------------------------------------ tabelas
 
 def table_head(cols):
+    # Grupo extra em volta de cada titulo: a ieeeaccess.cls define \textbf#1 como {\bf #1}
+    # e \bf com um argumento, que sem o grupo pega so o primeiro token ("$" de "$n$").
     return (r"\rowcolor{tableheadcolor} "
-            + " & ".join(r"\textcolor{white}{\textbf{" + h + "}}" for h in cols) + r" \\")
+            + " & ".join(r"\textcolor{white}{\textbf{{" + h + "}}}" for h in cols) + r" \\")
 
 
 def build_app_table(app):
     lines = [
         "% GERADO por src/scripts/generate_numbers.py -- nao editar a mao.",
-        r"\begin{table}[pos=htb]",  # cas-dc: posicao so pela chave pos=
+        # Largura total: com 8 colunas, o \resizebox na coluna da IEEE Access deixava a
+        # tabela ilegivel.
+        r"\begin{table*}[!t]",
         r"\centering",
         r"\caption{Field test by true stone: photographs ($n$), correct class, wrong class "
-        r"(\emph{Wrong}), rejections as out of domain (\emph{Rej.}), precision and recall. Recall "
+        r"(\emph{Wrong}), rejections as out of domain (\emph{Rejected}), precision and recall. Recall "
         r"counts rejections as misses; precision counts photographs of \textit{Cristal} that "
         r"received a trained class against that class.}",
         r"\label{tab:app_test}",
-        r"\resizebox{\columnwidth}{!}{%",
         r"\begin{tabular}{lccccccc}",
         r"\toprule",
-        table_head(["True stone", "$n$", "Correct", "Wrong", "Rej.", "Prec.", "Rec.", "F1"]),
+        table_head(["True stone", "$n$", "Correct", "Wrong", "Rejected", "Precision", "Recall", "F1"]),
         r"\midrule",
     ]
     for idx, p in enumerate(app["per_class"]):
@@ -578,14 +581,14 @@ def build_app_table(app):
         lines.append(
             f"\\rowcolor{{highlightyellow}} {tex(s['stone'])} (untrained) & {s['trials']} & "
             f"-- & {s['accepted']} & {s['rejected']} & -- & -- & -- \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}%", "}", r"\end{table}", ""]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
     return "\n".join(lines)
 
 
 def build_cv_table(cv):
     lines = [
         "% GERADO por src/scripts/generate_numbers.py -- nao editar a mao.",
-        r"\begin{table}[pos=htb]",  # cas-dc: posicao so pela chave pos=
+        r"\begin{table}[!t]",
         r"\centering",
         r"\caption{Per-class results of the 5-fold cross-validation, computed over the pooled "
         r"out-of-fold predictions of the " + count(cv["n"]) + r" images (support = images per "
@@ -616,7 +619,7 @@ def build_lithology_table(sheets):
     lines = [
         "% GERADO por src/scripts/generate_numbers.py -- nao editar a mao.",
         "% Fonte: fichas do catalogo do app (src/app/src/services/rockApiService.js).",
-        r"\begin{table*}[pos=t]",  # cas-dc: um [t] solto zera a posicao
+        r"\begin{table*}[!t]",
         r"\centering",
         # Os valores fisicos das fichas (densidade, absorcao, porosidade, flexao, Mohs) sairam da
         # tabela em 2026-12-19: nenhuma fonte publicada os traz (busca em CETEM, CPRM, ABIROCHAS,
@@ -624,9 +627,9 @@ def build_lithology_table(sheets):
         # Camargo et al. 2015 (Cinza Castelo) e Calegari et al. 2019 (Branco Itaunas) dao outros
         # valores. Nenhuma analise do artigo usa esses numeros; a de consequencia usa os usos.
         r"\caption{Group, classification and recommended uses of the eight classes, as given by "
-        r"the technical sheets of the StoneScan catalogue, which cite no source. A published "
-        r"characterisation of Granito Branco Ita\'unas advises against its use in humid "
-        r"environments~\citep{calegari2019effect}.}",
+        r"the technical sheets of the StoneScan catalog, which cite no source. A published "
+        r"characterization of Granito Branco Ita\'unas advises against its use in humid "
+        r"environments~\cite{calegari2019effect}.}",
         r"\label{tab:lithological_characterization}",
         r"\footnotesize",
         r"\setlength{\tabcolsep}{4pt}",

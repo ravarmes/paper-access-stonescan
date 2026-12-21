@@ -9,7 +9,7 @@ abstract: >-
   reported in the paper.
 type: software
 license: MIT
-repository-code: "https://github.com/ravarmes/paper-acg-stonescan"
+repository-code: "https://github.com/ravarmes/paper-access-stonescan"
 authors:
   - family-names: "Santos"
     given-names: "Rafael Vargas Mesquita dos"
@@ -41,6 +41,6 @@ preferred-citation:
       given-names: "Isabella Fornazier"
     - family-names: "Batista"
       given-names: "Alessandro Mion"
-  journal: "Applied Computing and Geosciences"
+  journal: "IEEE Access"
   year: 2026
   notes: "Submitted"

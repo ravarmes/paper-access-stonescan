@@ -1,4 +1,4 @@
-# StoneScan — material of the paper (Applied Computing and Geosciences)
+# StoneScan — material of the paper (IEEE Access)
 
 Code and results behind *StoneScan: A Mobile Edge-AI Decision Support System for In-Situ
 Ornamental Stone Classification in Stone Storage Yards*. Every number, results table and results
