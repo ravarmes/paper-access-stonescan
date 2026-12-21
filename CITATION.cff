@@ -14,20 +14,19 @@ authors:
   - family-names: "Santos"
     given-names: "Rafael Vargas Mesquita dos"
     affiliation: "Instituto Federal do Espírito Santo (Ifes)"
-  - family-names: "Sartorio"
-    given-names: "Sofia Pereira Bachetti"
+  - family-names: "Batista"
+    given-names: "Alessandro Mion"
     affiliation: "Instituto Federal do Espírito Santo (Ifes)"
   - family-names: "Silotti"
     given-names: "Isabella Fornazier"
     affiliation: "Granimaster Mármores e Granitos"
-  - family-names: "Batista"
-    given-names: "Alessandro Mion"
+  - family-names: "Sartorio"
+    given-names: "Sofia Pereira Bachetti"
     affiliation: "Instituto Federal do Espírito Santo (Ifes)"
 keywords:
   - ornamental stones
   - computer vision
   - edge artificial intelligence
-  - out-of-distribution detection
   - mobile application
 preferred-citation:
   type: article
@@ -35,12 +34,12 @@ preferred-citation:
   authors:
     - family-names: "Santos"
       given-names: "Rafael Vargas Mesquita dos"
-    - family-names: "Sartorio"
-      given-names: "Sofia Pereira Bachetti"
-    - family-names: "Silotti"
-      given-names: "Isabella Fornazier"
     - family-names: "Batista"
       given-names: "Alessandro Mion"
+    - family-names: "Silotti"
+      given-names: "Isabella Fornazier"
+    - family-names: "Sartorio"
+      given-names: "Sofia Pereira Bachetti"
   journal: "IEEE Access"
   year: 2026
   notes: "Submitted"
