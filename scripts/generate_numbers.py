@@ -241,11 +241,9 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
     m = {}
     m["appCatalogueN"] = count(n_sheets)
     m["modelSizeMB"] = dec(model["bytes"] / 1e6, 1)
-    d, o, r = app["in_domain"], app["out_of_domain"], app["rejection"]
+    d = app["in_domain"]
     m["appThreshold"] = dec(app["threshold"], 2)
-    m["appTrialsTotal"] = count(app["trials_total"])
     m["appTrialsIn"] = count(d["trials"])
-    m["appTrialsOod"] = count(o["trials"])
     m["appSupportMin"] = count(d["support_min"])
     m["appSupportMax"] = count(d["support_max"])
     m["appCorrectIn"] = count(d["correct"])
@@ -279,29 +277,6 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
         m[f"appSilent{cap}"] = count(d["silent_confidence"].get(band, 0))
         m[f"appCorrect{cap}"] = count(d["correct_confidence"].get(band, 0))
     m["appCorrectHighRate"] = pct(d["correct_confidence"].get("high", 0) / d["correct"])
-
-    m["appOodRejected"] = count(o["rejected"])
-    m["appOodAccepted"] = count(o["accepted"])
-    m["appOodRejRate"] = pct(o["rejection_rate"])
-    m["appOodAcceptRate"] = pct(o["accepted"] / o["trials"])
-    if len(o["stones"]) != 1:
-        raise ValueError("o texto descreve uma unica rocha fora do catalogo; revise o texto")
-    stone = o["stones"][0]
-    top_name, top_n = max(stone["displayed_as"].items(), key=lambda kv: kv[1])
-    m["appOodTopName"] = tex(top_name)
-    m["appOodTopCount"] = count(top_n)
-    m["appOodTopPct"] = pct(top_n / stone["trials"])
-    for name, n in stone["displayed_as"].items():
-        m[f"appOodAs{CLASS_KEYS[name]}"] = count(n)
-    raw_top, raw_top_n = max(stone["raw_displayed_as"].items(), key=lambda kv: kv[1])
-    m["appOodRawTopName"] = tex(raw_top)
-    m["appOodRawTopCount"] = count(raw_top_n)
-    m["appOodRawClasses"] = words(len(stone["raw_displayed_as"]))
-    m["appOodAcceptedHigh"] = count(stone["accepted_confidence"].get("high", 0))
-    m["appOodMeanSim"] = dec(stone["mean_similarity"])
-
-    m["appRejTotal"] = count(r["total"])
-    m["appRejPrecision"] = pct(r["precision"])
 
     # captura das fotos do teste
     cap = app["capture"]
@@ -338,8 +313,8 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
     m["calInRejected"] = count(cal["in_rejected"])
     m["calInRejRate"] = pct(cal["in_rejected"] / d["trials"])
     m["calInSilent"] = words(cal["in_silent"])
-    m["calOodRejected"] = count(cal["ood_rejected"])
-    m["calOodRejRate"] = pct(cal["ood_rejected"] / o["trials"])
+    # acertos do classificador perdidos: os que ele acertaria sozinho e o limiar rejeita
+    m["calInLostCorrect"] = count(d["raw_correct"] - cal["in_correct"])
 
     # detector: prototipos e calibracao gravados no arquivo usado pelo app
     info = centroids["calibration_info"]
@@ -388,19 +363,15 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
 
     # similaridade x confianca do softmax como escore de rejeicao (post hoc, mesmo log)
     sc = app["score_comparison"]
-    m["scoreAurocOodSim"] = dec(sc["auroc_out_of_catalogue"]["similarity"])
-    m["scoreAurocOodConf"] = dec(sc["auroc_out_of_catalogue"]["confidence"])
     m["scoreAurocErrSim"] = dec(sc["auroc_silent_error"]["similarity"])
     m["scoreAurocErrConf"] = dec(sc["auroc_silent_error"]["confidence"])
     mt = sc["matched"]
     m["scoreConfRejWrong"] = words(mt["confidence"]["rejected_wrong"])
     m["scoreConfSilentLeft"] = count(mt["confidence"]["silent_left"])
-    m["scoreConfOodRejected"] = count(mt["confidence"]["ood_rejected"])
     sat = sc["confidence_saturated"]
     m["scoreConfSaturated"] = count(sat["catalogue"])
     m["scoreConfSaturatedRate"] = pct(sat["catalogue"] / d["trials"])
     m["scoreConfSaturatedWrong"] = count(sat["catalogue_wrong"])
-    m["scoreConfSaturatedOod"] = count(sat["out_of_catalogue"])
     runs = score_runs(sc, d["trials"])
     m["scoreSimBetterFrom"] = words(runs["sim_better_from"])
     m["scoreSimBetterTo"] = count(runs["sim_better_to"])
@@ -423,10 +394,6 @@ def score_runs(sc, n):
         "always_better_in_range": all(diff[k] > 0 for k in common if first <= k <= last),
         "max_loss_before": max([-diff[k] for k in common if k < first], default=0),
         "never_worse_after": all(diff[k] >= 0 for k in common if k > last),
-        "cristal_sim_fewer": sum(sim[k]["ood_accepted_rate"] < conf[k]["ood_accepted_rate"]
-                                 for k in common),
-        "cristal_conf_fewer": sum(conf[k]["ood_accepted_rate"] < sim[k]["ood_accepted_rate"]
-                                  for k in common),
     }
 
 
@@ -440,9 +407,6 @@ def check_text_claims(app, cv, sheets):
     by_class = {p["class"]: p for p in app["per_class"]}
     wakanda = by_class["Quartzito Wakanda"]
     matarazzo, perla = by_class["Mármore Matarazzo"], by_class["Quartzito Perla"]
-    stone = app["out_of_domain"]["stones"][0]
-    top = max(stone["displayed_as"].items(), key=lambda kv: kv[1])[0]
-    raw_top = max(stone["raw_displayed_as"].items(), key=lambda kv: kv[1])[0]
     cal = app["operating_point_calibration"]
     sc = app["score_comparison"]
     runs = score_runs(sc, d["trials"])
@@ -469,22 +433,15 @@ def check_text_claims(app, cv, sheets):
         "nenhuma confusao Matarazzo <-> Perla nos testes do catalogo":
             "Quartzito Perla" not in matarazzo["displayed_as"]
             and "Mármore Matarazzo" not in perla["displayed_as"],
-        "a rocha fora do catalogo vai sobretudo para Quartzito Perla (com e sem detector)":
-            top == "Quartzito Perla" and raw_top == "Quartzito Perla",
-        "a maior parte dos testes fora do catalogo foi aceita":
-            app["out_of_domain"]["accepted"] > app["out_of_domain"]["rejected"],
         "ha classes com acerto em todos os testes": bool(d["classes_perfect_recall"]),
         "o detector rejeitou mais erros do que acertos do classificador":
             d["rejected_raw_wrong"] > d["rejected_raw_correct"],
         "a maioria dos erros silenciosos aparece com confianca alta":
             d["silent_confidence"].get("high", 0) * 2 > d["wrong_class"],
-        "a maioria do Cristal aceito aparece com confianca alta":
-            stone["accepted_confidence"].get("high", 0) * 2 > stone["accepted"],
-        "o Cristal tem similaridade media menor que todas as classes do catalogo":
-            all(stone["mean_similarity"] < p["mean_similarity"] for p in app["per_class"]),
-        "o limiar de calibracao rejeitaria mais Cristal e mais fotos do catalogo":
-            cal["ood_rejected"] > app["out_of_domain"]["rejected"]
-            and cal["in_rejected"] > d["rejected"],
+        "o limiar de calibracao deixaria menos erros silenciosos, mas rejeitaria mais fotos, "
+        "bem acima dos 5% visados":
+            cal["in_silent"] < d["wrong_class"] and cal["in_rejected"] > d["rejected"]
+            and cal["in_rejected"] / d["trials"] > 0.10,
         "a acuracia sem detector no teste fica abaixo da validacao cruzada":
             d["raw_accuracy"] < cv["acc"],
         "nenhuma foto de marmore do catalogo foi exibida como granito ou quartzito":
@@ -497,10 +454,6 @@ def check_text_claims(app, cv, sheets):
         "em todo erro silencioso os usos exibidos estao contidos nos usos da rocha real":
             all(set(sheets[other]["uses"]) <= set(sheets[p["class"]]["uses"])
                 for p in app["per_class"] for other in p["displayed_as"]),
-        "a ficha de Quartzito Perla lista os mesmos usos que a do Cristal":
-            stone["stone"] in sheets
-            and set(sheets[top]["uses"]) == set(sheets[stone["stone"]]["uses"])
-            and sheets[stone["stone"]]["group"] == "Quartzito",
         "Quartzito Wakanda tem o menor recall do teste e caiu em relacao a validacao cruzada":
             min(app["per_class"], key=lambda p: p["recall"])["class"] == "Quartzito Wakanda"
             and wakanda["recall"] < next(c["recall"] for c in cv["per_class"]
@@ -513,21 +466,16 @@ def check_text_claims(app, cv, sheets):
             all(sheets[other]["group"] in (sheets[p["class"]]["group"], "Granito")
                 for p in app["per_class"] for other in p["displayed_as"]),
         # comparacao dos escores de rejeicao (secao de sensibilidade)
-        "a similaridade separa melhor o Cristal e os erros silenciosos (AUROC)":
-            sc["auroc_out_of_catalogue"]["similarity"] > sc["auroc_out_of_catalogue"]["confidence"]
-            and sc["auroc_silent_error"]["similarity"] > sc["auroc_silent_error"]["confidence"],
-        "no ponto do app, a confianca rejeitaria o mesmo numero de fotos, com menos erros "
-        "e menos Cristal":
+        "a similaridade separa melhor os erros silenciosos (AUROC)":
+            sc["auroc_silent_error"]["similarity"] > sc["auroc_silent_error"]["confidence"],
+        "no ponto do app, a confianca rejeitaria o mesmo numero de fotos, com menos erros":
             sc["matched"]["confidence"]["rejected"] == d["rejected"]
             and sc["matched"]["similarity"]["rejected_wrong"] == d["rejected_raw_wrong"]
-            and sc["matched"]["confidence"]["rejected_wrong"] < d["rejected_raw_wrong"]
-            and sc["matched"]["confidence"]["ood_rejected"] < app["out_of_domain"]["rejected"],
+            and sc["matched"]["confidence"]["rejected_wrong"] < d["rejected_raw_wrong"],
         "a similaridade deixa menos erros em todos os cortes da faixa citada; antes dela, a "
         "diferenca e de no maximo uma foto":
             runs["always_better_in_range"] and runs["never_worse_after"]
             and runs["max_loss_before"] <= 1 and runs["sim_better_from"] <= d["rejected"],
-        "a similaridade aceita menos Cristal na maior parte dos cortes":
-            runs["cristal_sim_fewer"] > 2 * runs["cristal_conf_fewer"],
         "a maioria das fotos das classes treinadas aparece com 100% de confianca":
             sc["confidence_saturated"]["catalogue"] * 2 > d["trials"],
     }
@@ -555,8 +503,7 @@ def build_app_table(app):
         r"\centering",
         r"\caption{Field test by true stone: photographs ($n$), correct class, wrong class "
         r"(\emph{Wrong}), rejections as out of domain (\emph{Rejected}), precision and recall. Recall "
-        r"counts rejections as misses; precision counts photographs of \textit{Cristal} that "
-        r"received a trained class against that class.}",
+        r"counts rejections as misses.}",
         r"\label{tab:app_test}",
         r"\begin{tabular}{lccccccc}",
         r"\toprule",
@@ -571,16 +518,11 @@ def build_app_table(app):
     d = app["in_domain"]
     lines += [
         r"\midrule",
-        r"\rowcolor{highlightblue} \textbf{Trained classes (total / macro avg.)} & "
+        r"\rowcolor{highlightblue} \textbf{Total / macro average} & "
         f"\\textbf{{{d['trials']}}} & \\textbf{{{d['correct']}}} & \\textbf{{{d['wrong_class']}}} & "
         f"\\textbf{{{d['rejected']}}} & \\textbf{{{dec(d['macro_precision'])}}} & "
         f"\\textbf{{{dec(d['macro_recall'])}}} & \\textbf{{{dec(d['macro_f1'])}}} \\\\",
-        r"\midrule",
     ]
-    for s in app["out_of_domain"]["stones"]:
-        lines.append(
-            f"\\rowcolor{{highlightyellow}} {tex(s['stone'])} (untrained) & {s['trials']} & "
-            f"-- & {s['accepted']} & {s['rejected']} & -- & -- & -- \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
     return "\n".join(lines)
 

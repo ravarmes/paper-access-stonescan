@@ -71,7 +71,10 @@ was shown as a granite or a quartzite") and stops if the data no longer support 
   pipeline (pre-processing, prototype check, classification) with the app's model and prototype
   files. The script stops if a photograph is repeated. About 20 slabs of each stone were
   photographed, as estimated by the photographer; the slab of each photograph was not recorded.
-  The photographs are in the Kaggle dataset (folder `Teste app/`).
+  The photographs are in the Kaggle dataset (folder `Teste app/`). The paper evaluates the app
+  only on the eight trained stones: 361 of the photographs. The other 42 show a commercial stone
+  outside the eight classes (labelled `Cristal` in the log); they stay in the log and on Kaggle,
+  but `analyze_app_test.py` validates the whole log and then keeps only the eight classes.
 - **Cross-validation.** The dataset has 1,910 photographs, of which 122 repeat another one of the
   same class (68 identical files and 54 copies of the same image saved again). The main run uses
   the 1,788 distinct images. The settings are those of `modelo/train_rock_classifier.py
