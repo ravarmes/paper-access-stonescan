@@ -284,8 +284,9 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
     perfect = d["classes_perfect_recall"]
     m["appPerfectClasses"] = words(len(perfect))
     names = [tex(c) for c in perfect]
-    m["appPerfectClassesList"] = (", ".join(names[:-1]) + " and " + names[-1]
-                                  if len(names) > 1 else "".join(names))
+    # Virgula serial antes do "and" final, como pede o estilo da IEEE.
+    m["appPerfectClassesList"] = (", ".join(names[:-1]) + ", and " + names[-1] if len(names) > 2
+                                  else " and ".join(names))
 
     # classificador sem o detector e efeito do detector
     m["appRawCorrect"] = count(d["raw_correct"])
@@ -530,7 +531,7 @@ def build_app_table(app):
         r"\begin{table*}[!t]",
         r"\centering",
         r"\caption{Field test by true stone: photographs ($n$), correct class, wrong class "
-        r"(\emph{Wrong}), rejections (\emph{Rejected}), precision, recall and F1. Recall "
+        r"(\emph{Wrong}), rejections (\emph{Rejected}), precision, recall, and F1. Recall "
         r"counts rejections as misses.}",
         r"\label{tab:app_test}",
         r"\begin{tabular}{lccccccc}",
@@ -599,9 +600,9 @@ def build_lithology_table(sheets):
         # Origem das fichas: compiladas pela equipe a partir de manuais tecnicos do setor
         # (Rafael, 2026-12-21). O manual IEL-ES so traz duas das oito rochas, com outros valores,
         # entao nao e citado como fonte das fichas.
-        r"\caption{Group, classification and recommended uses of the eight classes, as given by "
+        r"\caption{Group, classification, and recommended uses of the eight classes, as given by "
         r"the technical sheets of the StoneScan catalog, compiled by the project team from "
-        r"technical manuals of the sector without the source of each value. A published "
+        r"technical manuals of the sector without recording the source of each value. A published "
         r"characterization of Granito Branco Ita\'unas advises against its use in humid "
         r"environments~\cite{calegari2019effect}.}",
         r"\label{tab:lithological_characterization}",
