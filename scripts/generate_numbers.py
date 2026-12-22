@@ -52,7 +52,17 @@ SMALL_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "e
                "ten"]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
           "September", "October", "November", "December"]
-ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
+# Estilo da IEEE: ordinais de primeiro a nono por extenso no texto corrido.
+ORDINALS = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth",
+            7: "seventh", 8: "eighth", 9: "ninth"}
+
+
+def ordinal(n):
+    if n in ORDINALS:
+        return ORDINALS[n]
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
 # Chapas fotografadas por rocha no teste de campo: estimativa da fotografa (I.F.S.), repassada
 # pelo autor correspondente em 18/12/2026 ("aproximadamente 20 chapas" de cada rocha). A chapa
 # de cada foto nao foi registrada, por isso o texto atribui o numero a ela.
@@ -346,7 +356,7 @@ def build_macros(app, cv, centroids, n_sheets, model, protos, previous):
     m["detPrototypes"] = words(int(centroids["n_prototypes_per_class"]))
     m["detEmbeddingDim"] = count(int(centroids["embedding_dim"]))
     m["detCalibN"] = count(int(info["total_samples"]))
-    m["detPercentile"] = ORDINALS.get(pctl, f"{pctl}th")
+    m["detPercentile"] = ordinal(pctl)
     m["detCalibPct"] = dec(info["stats"][f"p{pctl}"])
     m["detCalibPOne"] = dec(info["stats"]["p1"])
     m["detCalibMedian"] = dec(info["stats"]["median"])
